@@ -14,6 +14,8 @@ const STOP_WORDS = new Set([
 const MIN_WORD_LENGTH = 3;
 const MIN_STEM = 4;
 const MAX_EXCERPT = 600;
+// Lines like "Date: 2019-06-27" or "Architecture issue: #252" describe a record, they are not its decision.
+const METADATA_LINE = /^[*_]*[A-Za-z][\w -]{0,30}[*_]*:\s*\S/;
 const MAX_RANK_TEXT = 2000;
 const TITLE_WEIGHT = 1;
 const REQUIRED_SHARED = 2;
@@ -130,9 +132,10 @@ export class Decisions {
    * :return: At most MAX_EXCERPT characters on one line.
    */
   static decisionOf(body) {
-    let text = Decisions.section(body, /^#{2,3}\s*decision( outcome)?s?\b.*$/im);
+    let text = Decisions.section(body, /^#{2,3}\s*decision( outcome)?s?\b.*$/im)
+      || Decisions.section(body, /^#{2,3}\s*(proposal|outcome|resolution|chosen option)s?\b.*$/im);
     if (!text) {
-      text = body.split(/\r?\n\s*\r?\n/).map((part) => part.trim()).find((part) => part && !part.startsWith("#")) || "";
+      text = body.split(/\r?\n\s*\r?\n/).map((part) => part.trim()).find((part) => part && !part.startsWith("#") && !METADATA_LINE.test(part)) || "";
     }
     const oneLine = Decisions.plainText(text);
     return oneLine.length > MAX_EXCERPT ? `${oneLine.slice(0, MAX_EXCERPT - 1)}…` : oneLine;

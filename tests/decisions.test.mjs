@@ -125,3 +125,10 @@ test("a title counts as matched when a word stem sits inside a title word", () =
   const ranked = Decisions.rank([{ title: "4. Webscraping", text: "We do not accept integrations that scrape a website." }], "Add an integration that scrapes a website");
   assert.equal(ranked[0].titleHits, 1);
 });
+
+test("without a Decision section the excerpt comes from Proposal, never from metadata lines", () => {
+  const md = "# 4. Webscraping\n\nDate: 2019-06-27\n\nArchitecture issue: [#252](https://x)\n\n## Status\n\nAccepted\n\n## Context\n\nScraping is fragile.\n\n## Proposal\n\nNo new integrations that scrape websites.";
+  assert.equal(Decisions.parseAdr(md, "adr/0004.md").decision, "No new integrations that scrape websites.");
+  const bare = "# Title\n\nDate: 2020-01-01\n\nStatus: Accepted\n\nWe chose Postgres.";
+  assert.equal(Decisions.parseAdr(bare, "adr/1.md").decision, "We chose Postgres.");
+});
