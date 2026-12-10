@@ -93,7 +93,20 @@ class Page {
       form: { repo: this.field("repo")?.value ?? "", proposal: this.field("proposal")?.value ?? "" },
       shownResult: result ? structuredClone(result) : null,
       source: "Public GitHub data only: decision records (ADRs) and issues closed as not planned.",
+      partners: [this.partnerLink("LicenseLedger", "license-ledger-link", "Licenses and known vulnerabilities (CVEs) of a repository's dependencies.")],
     };
+  }
+
+  /**
+   * Describe a partner site from its link on the page, so the agent can point to it.
+   *
+   * :param name: The partner's name.
+   * :param id: The id of the partner's link on the page.
+   * :param answers: What the partner answers, in one sentence.
+   * :return: {name, url, answers}, with url "" when the page has no such link.
+   */
+  partnerLink(name, id, answers) {
+    return { name, url: this.doc.querySelector(`#${id}`)?.href ?? "", answers };
   }
 }
 

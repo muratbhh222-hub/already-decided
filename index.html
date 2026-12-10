@@ -66,6 +66,8 @@
       <p>This is an open agentic website. Another site's assistant can ask it "was this already decided?" before it drafts an issue or a pull request. List this network URL in your agent's <code>tools</code> and this site's origin in your <code>allowed_peers</code>:</p>
       <pre><code id="network-url">/already_decided</code></pre>
       <p>Your visitor's browser runs the network on your site's model, after a consent card. It shares two reads with every site: <code>check_proposal</code> and <code>list_decisions</code>. Both return only public GitHub data.</p>
+      <h3>Linked site</h3>
+      <p>This assistant can also ask <a id="license-ledger-link" href="https://kevin9327.github.io/license-ledger/">LicenseLedger</a>, another open agentic website, about the licenses and known vulnerabilities of a repository's dependencies. It asks only when you ask about them, and only after you allow it on a card that names the site and shows the request.</p>
     </section>
 
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">

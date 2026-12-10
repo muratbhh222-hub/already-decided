@@ -43,10 +43,33 @@ origin (`callerOrigins: ["*"]`), because both return only public GitHub data:
 A coding agent's site can call it before drafting an issue or pull request. Check it with
 the spec's tool: `node check_partner.mjs <site>/already_decided`.
 
+## Linked site
+
+The assistant can ask one partner site,
+[LicenseLedger](https://kevin9327.github.io/license-ledger/), network URL
+`https://kevin9327.github.io/license-ledger/license_ledger`. It does so only when the visitor
+asks about the licenses or known vulnerabilities (CVEs) of a repository's dependencies, such
+as before proposing a new dependency. Decisions stay this site's job.
+
+- **The consent card** names LicenseLedger and its host, `kevin9327.github.io`, and shows the
+  first 140 characters of the request before anything is fetched from that site. **Always
+  allow** skips the card for that host until the page is reloaded. Declining contacts
+  nothing.
+- **The request** is one line, such as "Audit licenses and CVEs of owner/name for an MIT
+  project." The assistant is told never to put names, emails, phone numbers or codes in it.
+  The runtime does not filter it, so the visitor checks it on the card.
+- **What runs.** LicenseLedger's network runs in this browser on the visitor's key, with only
+  the reads its bridge shares with every site (`inspect_github_repo`,
+  `scan_osv_vulnerabilities`, `get_spdx_matrix_rules`). It reads public manifests and OSV.dev.
+  A call costs more than the card's token estimate. LicenseLedger may in turn ask its own
+  partners (Shutdown Clerk, Agent Customs), each after its own card.
+- Its origin is the only entry in `allowed_peers`; `peer_policy` stays closed. Check it with
+  `node check_partner.mjs https://kevin9327.github.io/license-ledger/license_ledger --origin https://muratbhh222-hub.github.io`.
+
 ## Run it
 
 ```shell
-npm test                                     # 36 tests: matching rules, GitHub client, runtime integration
+npm test                                     # 38 tests: matching rules, GitHub client, runtime integration
 node tools/serve_site.mjs . --port 8090      # then open http://localhost:8090
 ```
 
@@ -56,7 +79,7 @@ All reads run in the visitor's browser with no login: the repository and its fil
 `api.github.com`, records from `raw.githubusercontent.com`, issues through the search API.
 Both hosts allow browser requests (CORS `*`). A repository is read once per ten minutes per
 page. Nothing is stored or sent anywhere else, except what the visitor chooses to send to
-their LLM provider through the assistant.
+their LLM provider through the assistant, and a request they allow on a card to LicenseLedger.
 
 ## Limits
 

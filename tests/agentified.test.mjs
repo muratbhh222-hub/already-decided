@@ -16,6 +16,9 @@ import { ScriptedModel } from "./scripted_model.mjs";
 
 const NETWORK_NAME = "already_decided";
 const READ_ACTION = "get_site_state";
+// The one partner site the front agent may ask, after a consent card.
+const PARTNER_URL = "https://kevin9327.github.io/license-ledger/license_ledger";
+const PARTNER_TOOL = "license_ledger_license_ledger";
 // This site only reads: it has no write and no irreversible action.
 const WRITE_ACTION = null;
 const IRREVERSIBLE_ACTION = null;
@@ -986,6 +989,60 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * The front agent can hand off to LicenseLedger: the URL is in its tools, the card has
+   * a label, the origin is in allowed_peers, and the page links to the partner's site.
+   */
+  static async testPartnerIsDeclared() {
+    const loaded = await AgentifiedSiteTest.load();
+    const front = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+    assert.ok(front.tools.includes(PARTNER_URL), "The front agent must list LicenseLedger's network URL in its tools.");
+    assert.equal(loaded.network.classifyTool(PARTNER_URL).kind, "remote");
+    assert.equal(loaded.config.link_labels[PARTNER_URL], "LicenseLedger");
+    assert.deepEqual(loaded.manifest.allowed_peers, [new URL(PARTNER_URL).origin]);
+    assert.ok(front.instructions.includes(PARTNER_TOOL), "The instructions must say when to call the partner tool.");
+    const ctx = AgentifiedSiteTest.context(loaded, await AgentifiedSiteTest.registry(), null, AgentifiedSiteTest.approve);
+    const table = await buildToolTable(ctx, front, [], null);
+    assert.deepEqual(table.toolByName.get(PARTNER_TOOL), { kind: "remote", url: PARTNER_URL, label: "LicenseLedger" });
+    // The agent gives the partner's link from the read action, which reads the page's link.
+    const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    const href = html.match(/id="license-ledger-link" href="([^"]+)"/)[1];
+    assert.equal(new URL(href).origin, new URL(PARTNER_URL).origin);
+    globalThis.document.querySelector("#license-ledger-link").href = href;
+    const state = await AgentifiedSiteTest.readState(await AgentifiedSiteTest.registry());
+    assert.equal(state.partners[0].name, "LicenseLedger");
+    assert.equal(state.partners[0].url, href);
+  }
+
+  /**
+   * A call to LicenseLedger asks the visitor first, and a decline contacts nothing.
+   */
+  static async testPartnerCallWaitsForConsent() {
+    const loaded = await AgentifiedSiteTest.load();
+    const request = "Audit licenses and CVEs of backstage/backstage for an MIT project.";
+    const model = new ScriptedModel([
+      { tool: PARTNER_TOOL, arguments: { request } },
+      { text: "You declined, so I did not ask LicenseLedger." },
+    ]);
+    const ctx = AgentifiedSiteTest.context(loaded, await AgentifiedSiteTest.registry(), model, AgentifiedSiteTest.approve);
+    const cards = [];
+    ctx.requestConsent = async (card) => {
+      cards.push(card);
+      return "decline";
+    };
+    ctx.resolveRemote = async () => {
+      throw new Error("The partner was contacted before the visitor agreed.");
+    };
+    await runAgent(ctx, ctx.frontMan, "Before I propose a dependency for backstage/backstage, ask LicenseLedger about licenses.", null, []);
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].peerLabel, "LicenseLedger");
+    assert.equal(cards[0].peerOrigin, new URL(PARTNER_URL).host);
+    assert.ok(cards[0].requestText.length < 140, "Keep the request under the card's 140 characters.");
+    // The runtime hands the model the decline as plain text, not as a JSON receipt.
+    const replies = model.calls[1].messages.filter((message) => message.role === "tool");
+    assert.match(replies[0].content, /^The user declined to contact kevin9327\.github\.io\./);
+  }
+
+  /**
    * An engine stand-in with no key, a real model and no publisher funding.
    *
    * :param fields: The fields to change.
@@ -1010,3 +1067,5 @@ test("the page has no template text left", AgentifiedSiteTest.testAssistantSecti
 test("the chat asks for a key only when the site needs one from the visitor", AgentifiedSiteTest.testNeedsKey);
 test("the front agent checks a proposal and gets the record back", AgentifiedSiteTest.testCheckProposalRunsAsTool);
 test("the bridge shares exactly the two public reads with every site", AgentifiedSiteTest.testBridgeSharesPublicReads);
+test("the front agent may hand off to LicenseLedger, declared the spec way", AgentifiedSiteTest.testPartnerIsDeclared);
+test("a LicenseLedger call shows a consent card first and a decline contacts nothing", AgentifiedSiteTest.testPartnerCallWaitsForConsent);
