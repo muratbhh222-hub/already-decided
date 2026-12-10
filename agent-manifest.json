@@ -1,0 +1,82 @@
+{
+  "brand": "Already Decided",
+  "networks": [
+    {
+      "name": "already_decided",
+      "front_man": "already_decided_assistant",
+      "hocon": "./already_decided.network.json",
+      "description": "Ask whether a public GitHub repository already decided on an idea, with the record it rests on.",
+      "tags": [
+        "agentified-website",
+        "decision-records",
+        "adr",
+        "github",
+        "open-source"
+      ],
+      "sample_queries": [
+        "Was switching backstage/backstage to default exports already decided?",
+        "What has npryce/adr-tools decided? List its decision records.",
+        "I want to propose a web-scraping integration for home-assistant/architecture. Was that settled?",
+        "Has home-assistant/architecture decided a minimum supported Python version?",
+        "Open an issue on npryce/adr-tools asking for a Python port."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites. Reads public GitHub data with page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "already_decided",
+    "front_man": "already_decided_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#8f1d14"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "already_decided",
+        "front_man": "already_decided_assistant",
+        "aliases": [
+          "already_decided",
+          "already_decided_assistant"
+        ],
+        "url": "already_decided"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_proposal",
+      "list_decisions",
+      "get_site_state"
+    ]
+  }
+}

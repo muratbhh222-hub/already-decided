@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Already Decided: check the record before you propose</title>
+  <meta name="description" content="Before you open an issue or pull request, check whether the maintainers of a public GitHub repository already decided on it. Reads decision records (ADRs) and issues closed as not planned.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#check">Skip to the check</a>
+  <header class="masthead">
+    <p class="wordmark">Already Decided</p>
+    <nav aria-label="Main navigation">
+      <a href="#check">Check</a>
+      <a href="#how">How it works</a>
+      <a href="#agents">For agents</a>
+      <a href="#assistant">Ask</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-heading">
+      <p class="kicker">For open-source contributors and the agents that help them</p>
+      <h1 id="hero-heading">Before you open the issue, <em>check the record.</em></h1>
+      <p class="lede">Maintainers write down why they chose things: in decision records, and by closing ideas as not planned. Already Decided reads both for any public GitHub repository and tells you, with links, whether your idea was already settled.</p>
+    </section>
+
+    <section id="check" class="check" aria-labelledby="check-heading">
+      <h2 id="check-heading" class="visually-hidden">Check a proposal</h2>
+      <form id="check-form" class="check-form" novalidate>
+        <label for="repo">Public GitHub repository</label>
+        <input id="repo" name="repo" type="text" required maxlength="200" autocomplete="off" spellcheck="false" placeholder="owner/name, such as npryce/adr-tools">
+        <label for="proposal">What you want to propose</label>
+        <textarea id="proposal" name="proposal" required maxlength="500" rows="3" placeholder="Rewrite the tool in Python"></textarea>
+        <button type="submit">Check the record</button>
+      </form>
+      <div class="examples" aria-label="Examples">
+        <p>Try one:</p>
+        <button type="button" data-example-repo="backstage/backstage" data-example-proposal="Switch our packages to default exports">backstage: default exports</button>
+        <button type="button" data-example-repo="home-assistant/architecture" data-example-proposal="Add an integration that scrapes a website">home-assistant: web scraping</button>
+        <button type="button" data-example-repo="npryce/adr-tools" data-example-proposal="Rewrite the tool in Python instead of shell scripts">adr-tools: Python rewrite</button>
+      </div>
+      <div id="result" class="result" aria-live="polite">
+        <p class="result-empty">The verdict appears here, with the record it rests on.</p>
+      </div>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <ol>
+        <li><strong>Reads the record.</strong> Every Markdown file in a folder named like <code>adr</code> or <code>decisions</code>, with its status, date and decision.</li>
+        <li><strong>Reads what was turned down.</strong> Issues the maintainers closed as <em>not planned</em> whose title shares your words.</li>
+        <li><strong>Gives a verdict with its source.</strong> <em>Decided</em> only with a current record or a closed issue to link. A superseded record means the question may be open again. No match is not proof it was never discussed.</li>
+      </ol>
+      <p class="fine">Everything runs in your browser and reads public GitHub data without a login. GitHub allows 60 such reads an hour per network, and 10 issue searches a minute. Nothing is stored or sent anywhere else, unless you use the assistant below.</p>
+    </section>
+
+    <section id="agents" class="agents" aria-labelledby="agents-heading">
+      <h2 id="agents-heading">For agents</h2>
+      <p>This is an open agentic website. Another site's assistant can ask it "was this already decided?" before it drafts an issue or a pull request. List this network URL in your agent's <code>tools</code> and this site's origin in your <code>allowed_peers</code>:</p>
+      <pre><code id="network-url">/already_decided</code></pre>
+      <p>Your visitor's browser runs the network on your site's model, after a consent card. It shares two reads with every site: <code>check_proposal</code> and <code>list_decisions</code>. Both return only public GitHub data.</p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Already Decided</h2>
+      <p>Ask in plain words, such as "was moving backstage to default exports already decided?", and get the record and its link.</p>
+      <p class="assistant-note">Your messages and the GitHub data the assistant reads go to the LLM provider you choose in the settings below. The assistant only reads; it cannot open issues or comment.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the check above.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p>Already Decided reads public data and keeps nothing. Not affiliated with GitHub or the projects in the examples. <a href="https://github.com/cognizant-ai-labs/agentic-web">Built on the Open Agentic Web spec.</a></p>
+  </footer>
+  <script type="module" src="js/network-url.js"></script>
+</body>
+</html>

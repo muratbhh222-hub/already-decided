@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "already_decided",
+      "front_man": "already_decided_assistant",
+      "aliases": [
+        "already_decided",
+        "already_decided_assistant"
+      ],
+      "url": "already_decided"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
