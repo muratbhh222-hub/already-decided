@@ -78,6 +78,19 @@ export class Render {
   }
 
   /**
+   * One short sentence for a screen reader, so it hears the verdict without the whole list.
+   *
+   * :param result: The ledger's result.
+   * :return: The sentence.
+   */
+  static summary(result) {
+    if (!result.ok) return result.reason;
+    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const found = `${count(result.records.length, "decision record", "decision records")} and ${count(result.issues.length, "issue", "issues")} closed as not planned.`;
+    return `${STAMPS[result.verdict].label}: ${result.repo}. ${result.note} ${found}`;
+  }
+
+  /**
    * A titled list.
    *
    * :param doc: The document.

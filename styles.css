@@ -81,6 +81,7 @@ main > section { padding: 0 clamp(1rem, 4vw, 3rem); max-width: 1180px; margin: 0
   background: var(--paper); border: 1px solid var(--rule); border-bottom: 2px solid var(--ink); border-radius: 0;
 }
 .check-form input { font-family: var(--font-mono); font-size: 0.95em; }
+.check-form ::placeholder { color: var(--ink-soft); opacity: 1; }
 .check-form button, .examples button { font: inherit; cursor: pointer; }
 .check-form button {
   margin-top: 1rem; padding: 0.8rem 1rem; border: 2px solid var(--ink); background: var(--ink); color: var(--paper-raised);
@@ -99,8 +100,9 @@ main > section { padding: 0 clamp(1rem, 4vw, 3rem); max-width: 1180px; margin: 0
 .result-loading::before { content: "⟳ "; display: inline-block; animation: spin 1s linear infinite; }
 .result-refusal { padding: 1rem; border-left: 4px solid var(--amber); background: var(--amber-wash); }
 
-.result-head { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
-.result-caption a { font: 600 1.05rem/1.3 var(--font-mono); }
+.result-head { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; margin-bottom: 1.5rem; }
+.result-caption { flex: 1 1 14rem; min-width: 0; }
+.result-caption a { font: 600 1.05rem/1.3 var(--font-mono); overflow-wrap: anywhere; }
 .result-caption p { margin: 0.35rem 0 0; color: var(--ink-soft); }
 .stamp {
   flex: none; margin: 0; padding: 0.4rem 0.9rem; border: 4px double currentColor; border-radius: 6px;
@@ -114,10 +116,12 @@ main > section { padding: 0 clamp(1rem, 4vw, 3rem); max-width: 1180px; margin: 0
 .entries h3 { margin: 1.5rem 0 0.5rem; font: 600 0.8rem/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); }
 .entry-list { list-style: none; margin: 0; padding: 0; }
 .entry { padding: 1rem 0 1rem 1rem; border-bottom: 1px solid var(--rule); border-left: 3px solid var(--stamp); }
-.entry.is-old { border-left-color: var(--amber); opacity: 0.85; }
-.entry > a { font: 600 1.1rem/1.3 var(--font-display); }
+.entry.is-old { border-left-color: var(--amber); }
+.entry.is-old blockquote { color: var(--ink-soft); }
+.entry > a { font: 600 1.1rem/1.3 var(--font-display); overflow-wrap: anywhere; }
 .entry-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin: 0.35rem 0; font: 0.78rem/1.4 var(--font-mono); color: var(--ink-soft); }
 .entry-meta .status { font-weight: 700; color: var(--ink); }
+.entry-meta .path { overflow-wrap: anywhere; }
 .entry.is-old .entry-meta .status { color: var(--amber); }
 .entry blockquote { margin: 0.5rem 0; padding-left: 0.9rem; border-left: 2px solid var(--rule); font-style: italic; }
 .shared { margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--ink-soft); }
@@ -142,7 +146,7 @@ main > section { padding: 0 clamp(1rem, 4vw, 3rem); max-width: 1180px; margin: 0
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 860px) {
-  .check { grid-template-columns: 1fr; }
+  .check { grid-template-columns: minmax(0, 1fr); }
   .result { grid-column: 1; grid-row: auto; padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
   .how ol { grid-template-columns: 1fr; }
   .assistant-panels { grid-template-columns: 1fr !important; }

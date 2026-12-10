@@ -40,15 +40,16 @@
         <textarea id="proposal" name="proposal" required maxlength="500" rows="3" placeholder="Rewrite the tool in Python"></textarea>
         <button type="submit">Check the record</button>
       </form>
-      <div class="examples" aria-label="Examples">
+      <div class="examples" role="group" aria-label="Examples">
         <p>Try one:</p>
         <button type="button" data-example-repo="backstage/backstage" data-example-proposal="Switch our packages to default exports">backstage: default exports</button>
         <button type="button" data-example-repo="home-assistant/architecture" data-example-proposal="Add an integration that scrapes a website">home-assistant: web scraping</button>
         <button type="button" data-example-repo="npryce/adr-tools" data-example-proposal="Rewrite the tool in Python instead of shell scripts">adr-tools: Python rewrite</button>
       </div>
-      <div id="result" class="result" aria-live="polite">
+      <div id="result" class="result">
         <p class="result-empty">The verdict appears here, with the record it rests on.</p>
       </div>
+      <p id="result-status" class="visually-hidden" role="status"></p>
     </section>
 
     <section id="how" class="how" aria-labelledby="how-heading">

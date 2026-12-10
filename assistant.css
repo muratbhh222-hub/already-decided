@@ -61,6 +61,9 @@
 /* The runtime's message rule hides the partner consent card's own background, and its
    Decline label then has too little contrast. */
 #agent-app .ns-consent { background: #fffbeb; }
+/* The runtime's warning hint is a lighter amber that misses 4.5:1 on the settings panel.
+   Use the site's amber. */
+#agent-app .ns-hint.warn { color: var(--amber); }
 /* While a consent card waits, the status line above it already says "Contacting", though
    nothing has been sent. Hide it until the visitor answers. */
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }

@@ -33,6 +33,27 @@ class Page {
         this.submitForm();
       });
     }
+    this.nestRuntimeAsides();
+  }
+
+  /**
+   * The assistant runtime draws its side panels as <aside>, inside this page's <main>.
+   * A complementary landmark must not sit inside another landmark, so make each one a
+   * region, named by its own heading where it has one. The runtime may redraw its
+   * panels, so this keeps watching the assistant.
+   */
+  nestRuntimeAsides() {
+    const app = this.doc.querySelector("#agent-app");
+    if (!app || typeof MutationObserver !== "function") return;
+    const mark = () => {
+      for (const aside of app.querySelectorAll("aside:not([role])")) {
+        aside.setAttribute("role", "region");
+        const heading = aside.querySelector("h3")?.textContent.trim();
+        if (heading && !aside.hasAttribute("aria-label")) aside.setAttribute("aria-label", heading);
+      }
+    };
+    mark();
+    new MutationObserver(mark).observe(app, { childList: true, subtree: true });
   }
 
   /**
@@ -68,8 +89,10 @@ class Page {
    */
   async check(repo, proposal) {
     const panel = this.doc.querySelector("#result");
+    const status = this.doc.querySelector("#result-status");
     panel.setAttribute("aria-busy", "true");
     Render.loading(panel, repo);
+    if (status) status.textContent = panel.textContent;
     let result;
     try {
       result = await this.ledger.checkProposal(repo, proposal);
@@ -79,6 +102,7 @@ class Page {
     this.lastResult = result;
     Render.result(panel, result);
     panel.removeAttribute("aria-busy");
+    if (status) status.textContent = Render.summary(result);
     return result;
   }
 
