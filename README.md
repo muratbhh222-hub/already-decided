@@ -46,7 +46,7 @@ the spec's tool: `node check_partner.mjs <site>/already_decided`.
 ## Run it
 
 ```shell
-npm test                                     # 35 tests: matching rules, GitHub client, runtime integration
+npm test                                     # 36 tests: matching rules, GitHub client, runtime integration
 node tools/serve_site.mjs . --port 8090      # then open http://localhost:8090
 ```
 

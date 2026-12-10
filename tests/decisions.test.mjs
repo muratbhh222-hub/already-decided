@@ -132,3 +132,8 @@ test("without a Decision section the excerpt comes from Proposal, never from met
   const bare = "# Title\n\nDate: 2020-01-01\n\nStatus: Accepted\n\nWe chose Postgres.";
   assert.equal(Decisions.parseAdr(bare, "adr/1.md").decision, "We chose Postgres.");
 });
+
+test("list items in a decision end as sentences", () => {
+  const md = "# X\n\n## Decision\n\n- We no longer accept scrapers\n- We remove old ones;\n- Custom code is fine.";
+  assert.equal(Decisions.parseAdr(md, "adr/1.md").decision, "We no longer accept scrapers. We remove old ones; Custom code is fine.");
+});

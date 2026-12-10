@@ -153,6 +153,7 @@ export class Decisions {
       .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/<[^>]+>/g, " ")
+      .replace(/^\s*[-+*]\s+(.*?)\s*$/gm, (line, item) => (/[.;:!?]$/.test(item) ? item : `${item}.`))
       .replace(/[`*_]/g, "")
       .replace(/^\s*[-+>]\s+/gm, "")
       .replace(/\s+/g, " ")
